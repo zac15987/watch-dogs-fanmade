@@ -38,6 +38,7 @@
 - 建築材質只畫正面，相機 near 是 25。改成 DoubleSide 會讓背面從輪廓縫露出來閃爍。
 - `gl_FragCoord` 只能用在 fragment shader，所以 `checker()` 放在 `CLAY` 而不是共用的 `WAVE`。
 - 手機的網址列與操作條會收合：背景層（`#gl`、`#fx`、`#veil`、`#flags`）用 `100lvh`，畫布依 `clientHeight` 而不是 `innerHeight`，否則收合時底部會露出空白。桌面模擬測不到，要用真手機看。
+- 深色外掛（Dark Reader）會給 `body` 加底色，蓋住 `z-index` 為負的城市，看起來像 WebGL 掛掉。`index.html` 的 `darkreader-lock` 與 `body` 的 `isolation:isolate` 都不要拿掉。
 - CONNECT 的 pin 要扣掉頁尾高度（`fitPin()` 設 `--fh`、`--pt`），否則捲到底時頂端會被導覽列蓋住。
 - 使用者輸入（名字）插入 HTML 前一定要經過 `esc()`。
 

@@ -9,7 +9,7 @@
 body.night{--ink:#f5f5f5;--bar:#fff;--barink:#0b0b0b;--slab:var(--g);--hd:#f5f5f5;--hdink:#0b0b0b}
 *,*::before,*::after{box-sizing:border-box}*{margin:0}
 html{scroll-behavior:smooth;background:#f3f3f7}
-body{font:400 17px/1.4 Heros,"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{font:400 17px/1.4 Heros,"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow-x:clip;isolation:isolate;-webkit-font-smoothing:antialiased} /* isolate: a body background injected by an extension must not cover the z-index:-3 city */
 body.booting,body.held{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit;border:0;border-radius:0;background:none}
