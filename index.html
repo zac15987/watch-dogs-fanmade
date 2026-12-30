@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ctOS: Building Smart Cities (fan tribute)</title>
+<meta name="description" content="Unofficial fan tribute to the 2014 Watch_Dogs ctOS promotional site.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230b0b0b' d='M0 0h16v16H0z'/%3E%3Cpath fill='%233ac7f5' d='M0 13h16v3H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/heros-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="booting">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="smear" x="-60%" width="220%" y="0" height="100%"><feGaussianBlur id="smearBlur" stdDeviation="0 0"/></filter></svg>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="flags" aria-hidden="true"></div>
+
+<header>
+  <a class="logo" href="#believe" aria-label="ctOS, back to top"><i><b>C</b><b>T</b></i><b>O</b><b>S</b></a>
+  <nav aria-label="Sections">
+    <a href="#believe">Believe</a><a href="#discover">Discover</a><a href="#imagine">Imagine</a><a href="#connect">Connect</a>
+  </nav>
+  <div class="prog" aria-hidden="true"><i id="pAll"></i><i id="pSec"></i></div>
+</header>
+<svg id="blume" viewBox="0 0 150 185" role="img" aria-label="Blume"></svg>
+
+<main>
+  <section id="believe" data-len="1.7"><div class="pin">
+    <div class="slab" aria-hidden="true"></div>
+    <h1 class="big" data-bars="ctOS:|Building|Smart Cities"></h1>
+    <a class="down" href="#discover"><i aria-hidden="true"></i>Scroll down to discover <span class="ct">ct</span>OS</a>
+  </div></section>
+
+  <section id="discover" data-len="5.4"><div class="pin">
+    <div class="slab" aria-hidden="true"></div>
+    <div class="stop" aria-live="polite">
+      <h2 class="big" id="stopT"></h2>
+      <p class="hatch" id="stopH"></p>
+      <p class="copy" id="stopP"></p>
+    </div>
+    <div class="dice" id="stopDice" aria-hidden="true"></div>
+  </div></section>
+
+  <section id="imagine" data-len="2.6"><div class="pin">
+    <div class="rail">
+      <div class="slab" aria-hidden="true"></div>
+      <h2 id="topicT"></h2>
+      <div class="dice" id="topicDice" role="tablist" aria-label="Topics"></div>
+    </div>
+    <div class="case" id="case" role="tabpanel" aria-live="polite">
+      <p class="mode" id="mode"></p>
+      <p class="say" id="say"></p>
+      <button class="agree" id="agree" type="button">Agree</button>
+      <div class="orbs">
+        <div class="orb"><b><span id="n0"></span><sup id="u0"></sup></b><p><span id="l0"></span><i>Citywide</i></p></div>
+        <div class="orb flip"><b><span id="n1"></span><sup id="u1"></sup></b><p><span id="l1"></span><i>Citywide</i></p></div>
+      </div>
+    </div>
+    <p class="status"><i id="lamp" aria-hidden="true"></i><span id="statusT">Verified operations online</span></p>
+  </div></section>
+
+  <section id="connect" data-len="1.9"><div class="pin">
+    <form id="sign" class="sheet" autocomplete="off">
+      <svg class="who" viewBox="0 0 120 156" aria-hidden="true"><ellipse cx="60" cy="42" rx="42" ry="42"/><path d="M0 156c0-50 12-72 32-72 8 8 48 8 56 0 20 0 32 22 32 72z"/></svg>
+      <div>
+        <p class="logo" aria-hidden="true"><i><b>C</b><b>T</b></i><b>O</b><b>S</b></p>
+        <h2><label for="name">Sign In</label></h2>
+        <input id="name" name="name" maxlength="22" placeholder="Your name" spellcheck="false">
+        <button class="agree" type="submit">Connect</button>
+        <p class="fine">Fiction. Nothing you type leaves this browser tab.</p>
+      </div>
+    </form>
+    <div id="record" class="record" hidden tabindex="-1" aria-label="Your profile"></div>
+  </div></section>
+</main>
+
+<footer>
+  <p>Unofficial, non-commercial fan tribute. Watch_Dogs, ctOS and Blume belong to Ubisoft. Not affiliated with or endorsed by Ubisoft.</p>
+  <p>Original 2014 site: Ignition / Impossible Bureau. City geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+  <button id="snd" type="button" aria-pressed="false">Sound off</button>
+</footer>
+
+<div id="ded" hidden role="dialog" aria-modal="true" aria-label="DedSec"><canvas id="dedc" aria-hidden="true"></canvas><div class="dtext"><p id="dedT"></p><button id="reboot" type="button">Reboot ctOS</button></div></div>
+<canvas id="boot" aria-hidden="true"></canvas>
+<button id="skip" type="button">Skip</button>
+<noscript><p style="padding:6rem 2rem">This page needs JavaScript and WebGL.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

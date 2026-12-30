@@ -1,0 +1,5 @@
+node_modules
+.venv
+dist
+pipeline/data/ground.npy
+__pycache__
