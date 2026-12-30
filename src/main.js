@@ -15,7 +15,7 @@ const foot = document.querySelector('footer'), lastPin = document.querySelector(
 const fitPin = () => {
   const st = document.documentElement.style
   st.setProperty('--fh', `${foot.offsetHeight}px`)
-  st.setProperty('--pt', `${Math.min(0, innerHeight - foot.offsetHeight - lastPin.offsetHeight)}px`)
+  st.setProperty('--pt', `${Math.min(0, innerHeight - lastPin.offsetHeight)}px`)
 }
 const pinWatch = new ResizeObserver(fitPin); pinWatch.observe(foot); pinWatch.observe(lastPin); addEventListener('resize', fitPin); fitPin()
 history.scrollRestoration = 'manual'; if (!location.hash) scrollTo(0, 0)
@@ -125,9 +125,13 @@ $('sign').onsubmit = async e => {
   <ul class="pf"><li>Time spent reading before agreeing / <em>${n ? think.toFixed(1) + ' s' : 'never agreed'}</em></li><li>Scrolled / <em>${Math.round(seen.px).toLocaleString('en')} px</em> looking for the catch</li><li>Last known location / <em>${esc(tz.split('/').pop().replace(/_/g, ' '))}</em></li></ul>
   <button class="agree recbtn" type="button">Delete my record</button></div>`
   rec.hidden = false; fitPin()
-  if (lastPin.getBoundingClientRect().top < -1) scrollTo({ top: $('connect').offsetTop, behavior: 'instant' }) // too tall to show whole: start at its top
+  // start at the top of the record; a closing phone keyboard moves the page, so settle once more unless the visitor scrolls
+  let moved = false; const mark = () => { moved = true }
+  const settle = () => { if (!moved && Math.abs(lastPin.getBoundingClientRect().top) > 1) scrollTo({ top: $('connect').offsetTop, behavior: 'instant' }) }
+  settle(); for (const t of ['touchmove', 'wheel', 'keydown']) addEventListener(t, mark, { once: true, passive: true })
   rec.classList.add('go'); rec.focus({ preventScroll: true })
   await wait(calm ? 0 : F * 36)
+  settle()
   const p = rec.querySelector('.prof'); p.classList.remove('hid')
   bars(rec.querySelector('.pn'), [name]); decode(rec.querySelector('.pt'), tag); blip(1200, .08, 'square', 2400)
   rec.querySelector('button').onclick = () => dedsec(true)
@@ -261,10 +265,11 @@ function frame(now) {
   if (city) {
     city.u.uWave.value = wave
     city.view(cam, calm ? 0 : sx, calm ? 0 : sy); city.render(calm ? 3 : t % 3600)
-    const minX = innerWidth > 760 ? $('stopP').getBoundingClientRect().right + 16 : 0
+    const wide = innerWidth > 760, box = $('stopP').closest('.stop').getBoundingClientRect()
+    const clear = (e, [x, y]) => wide ? x > $('stopP').getBoundingClientRect().right + 16 : y < box.top || y - 44 > box.bottom || x > box.right || x + e.offsetWidth < box.left
     for (const e of flagEls) {
       const p = city.project(e._p)
-      e.style.visibility = p && p[0] > minX ? '' : 'hidden'
+      e.style.visibility = p && clear(e, p) ? '' : 'hidden'
       if (p) e.style.transform = `translate(${p[0].toFixed(1)}px,${(p[1] - 40).toFixed(1)}px)`
     }
   }

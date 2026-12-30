@@ -162,9 +162,11 @@ export async function createCity(canvas, base, onProgress) {
   // --- camera
   const cam = new THREE.PerspectiveCamera(38, 1, 25, 9000)
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(), clear = new THREE.Color()
-  let W = 1, H = 1
+  let W = 1, H = 1, R = 0
   const resize = () => {
-    W = innerWidth; H = innerHeight
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = devicePixelRatio
+    if (w === W && h === H && dpr === R) return // a phone toolbar moving is not a resize
+    W = w; H = h; R = dpr
     const px = Math.min(devicePixelRatio, 2) * (W * H * Math.min(devicePixelRatio, 2) ** 2 > 6e6 ? .8 : 1)
     renderer.setPixelRatio(px); renderer.setSize(W, H, false); u.uPx.value = px; u.uH.value = H * px
     cam.aspect = W / H; cam.fov = W < H ? 54 : 38; cam.updateProjectionMatrix()

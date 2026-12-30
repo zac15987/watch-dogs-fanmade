@@ -3,7 +3,7 @@ import { clamp, calm, F } from './motion.js'
 export function createFx(canvas) {
   const g = canvas.getContext('2d')
   let W, H, D
-  const size = () => { D = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; canvas.width = W * D; canvas.height = H * D }
+  const size = () => { D = Math.min(devicePixelRatio, 2); const w = canvas.clientWidth, h = canvas.clientHeight; if (w === W && h === H && canvas.width === Math.floor(w * D)) return; W = w; H = h; canvas.width = W * D; canvas.height = H * D }
   size(); addEventListener('resize', size)
   const R = Math.random
   const plus = Array.from({ length: 34 }, () => ({ x: R(), y: R(), z: .25 + R() * .75, n: R() < .12 ? String(7 + Math.floor(R() * 90)).padStart(2, '0') : '' }))
