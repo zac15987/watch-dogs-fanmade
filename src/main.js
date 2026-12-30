@@ -121,8 +121,9 @@ $('sign').onsubmit = async e => {
     matchMedia('(pointer:coarse)').matches ? 'Handheld' : 'Workstation', `${secsHere} s`, `${cm} cm travelled, ${seen.clicks} clicks`, `${n} of 4 agreed`, `${100 - risk}%`]
   const cell = i => i > 2 && i < 13 ? `<span>${word[i - 3]} / ${esc(String(vals[i - 3]))}</span>` : ''
   rec.innerHTML = `<div class="rows">${Array.from({ length: 20 }, (_, i) => `<div class="row" style="--i:${i};--a:${i > 2 && i < 13 ? 8 + (i * 7) % 11 : 0}%">${cell(i)}</div>`).join('')}</div>
-  <div class="prof hid"><p class="pn">${esc(name)}</p><p class="pt ${cls}"></p><div class="pm"><i style="width:${risk}%">${risk}%</i></div>
-  <ul class="pf"><li>Time spent reading before agreeing / <em>${n ? think.toFixed(1) + ' s' : 'never agreed'}</em></li><li>Scrolled / <em>${Math.round(seen.px).toLocaleString('en')} px</em> looking for the catch</li><li>Last known location / <em>${esc(tz.split('/').pop().replace(/_/g, ' '))}</em></li></ul>
+  <div class="prof hid ${cls}"><p class="pn">${esc(name)}</p><p class="pt"></p>
+  <div class="pm"><span>Risk</span><i><b style="width:${risk}%"></b></i><span>${risk}%</span></div>
+  <dl class="pf"><dt>Read before agreeing</dt><dd>${n ? think.toFixed(1) + ' s' : 'Never agreed'}</dd><dt>Looking for the catch</dt><dd>${Math.round(seen.px).toLocaleString('en')} px scrolled</dd><dt>Last known location</dt><dd>${esc(tz.split('/').pop().replace(/_/g, ' '))}</dd></dl>
   <button class="agree recbtn" type="button">Delete my record</button></div>`
   rec.hidden = false; fitPin()
   // start at the top of the record; a closing phone keyboard moves the page, so settle once more unless the visitor scrolls
@@ -132,7 +133,9 @@ $('sign').onsubmit = async e => {
   rec.classList.add('go'); rec.focus({ preventScroll: true })
   await wait(calm ? 0 : F * 36)
   settle()
-  const p = rec.querySelector('.prof'); p.classList.remove('hid')
+  const p = rec.querySelector('.prof'), pn = p.querySelector('.pn')
+  pn.style.setProperty('--em', (pn.offsetWidth - 24) / parseFloat(getComputedStyle(pn).fontSize)) // long names shrink to stay on one line
+  p.classList.remove('hid')
   bars(rec.querySelector('.pn'), [name]); decode(rec.querySelector('.pt'), tag); blip(1200, .08, 'square', 2400)
   rec.querySelector('button').onclick = () => dedsec(true)
 }
