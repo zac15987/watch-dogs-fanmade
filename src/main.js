@@ -35,6 +35,22 @@ function setNight(on, origin) {
   run(f => { if (tok !== waveTok) return false; const k = clamp(f / 48); wave = mix(from, to, on ? k ** 1.7 : 1 - (1 - k) ** 2.2); return k < 1 })
 }
 
+// ---------- section plates: a label plus one live reading, decoded in when the plate comes on duty
+const plates = secs.map(s => s.querySelector('.slab')).filter(Boolean)
+const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const plate = i => [
+  () => ['Chicago, IL', clock.format(new Date())],
+  () => [`Node ${Math.max(0, stop) + 1} of ${stops.length}`, stops[Math.max(0, stop)].id],
+  () => ['Consent on file', `${seen.agreed.size} of ${topics.length}`],
+][i]()
+function setPlate(i, fresh = true) {
+  const el = plates[i]; if (!el) return
+  const [a, b] = plate(i), out = el.querySelector('b')
+  el.querySelector('small').textContent = a
+  if (fresh) decode(out, b); else if (out.textContent !== b && !out.textContent.includes('*')) out.textContent = b
+}
+setInterval(() => { if (sec === 0) setPlate(0, false) }, 250)
+
 // ---------- DISCOVER
 let stop = -1, flagEls = []
 $('stopDice').innerHTML = stops.map((_, i) => `<span>${pip(i)}</span>`).join('')
@@ -48,7 +64,7 @@ function setStop(i) {
   const s = stops[i], tok = i
   ;[...$('stopDice').children].forEach((d, j) => d.classList.toggle('on', j === i))
   bars($('stopT'), s.t); decode($('stopH'), s.h)
-  $('stopP').innerHTML = ct(s.p)
+  $('stopP').innerHTML = ct(s.p); setPlate(1)
   flags[i].forEach((e, j) => setTimeout(() => { if (stop === tok) { e.classList.add('show'); flagEls.push(e); blip(1900, .02) } }, calm ? 0 : 420 + j * F * 5))
 }
 
@@ -66,7 +82,7 @@ function fill(animate = true) {
   $('agree').classList.toggle('done', ok)
   t.m.forEach(([l, a, b, u], i) => { const dec = (ok ? b : a) % 1 ? 1 : 0; $('l' + i).textContent = l; $('u' + i).textContent = u; count($('n' + i), ok ? a : 0, ok ? b : a, dec) })
   $('statusT').textContent = seen.agreed.size ? `Consent recorded ${seen.agreed.size} of ${topics.length}` : 'Verified operations online'
-  shownAt = performance.now()
+  shownAt = performance.now(); setPlate(2, animate)
 }
 const pick = i => { topic = i; smear($('case'), fill) }
 tabs.forEach((b, i) => { b.onclick = () => i !== topic && pick(i) })
@@ -166,7 +182,7 @@ function state() {
   if (i !== sec && live) {
     sec = i; links.forEach((l, j) => { l.classList.toggle('on', j === i); j === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current') })
     setNight(i > 1, i > 1 ? [-200, 0, -100] : undefined)
-    if (i === 2) fill()
+    if (i === 2) fill(); else if (i === 0) setPlate(0)
     body.classList.toggle('top', i === 3)
     $('sign').classList.toggle('in', i === 3)
   }
@@ -205,7 +221,7 @@ function frame(now) {
 let prog = 0
 const loading = createCity($('gl'), import.meta.env.BASE_URL, p => { prog = p * .97 }).then(c => { city = c; prog = 1 }, err => { console.error('City unavailable, continuing without 3D:', err); body.classList.add('nogl'); prog = 1 })
 await document.fonts.load('400 20px Heros'); await document.fonts.load('700 20px Heros')
-fill(false); requestAnimationFrame(frame)
+plates.forEach((_, i) => setPlate(i, false)); fill(false); requestAnimationFrame(frame)
 await boot($('boot'), () => prog, () => {
   body.classList.remove('booting'); live = true
   const h = secs.find(s => '#' + s.id === location.hash); if (h && h !== secs[0]) h.scrollIntoView({ behavior: 'instant' })

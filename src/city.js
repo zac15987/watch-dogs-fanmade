@@ -88,7 +88,7 @@ export async function createCity(canvas, base, onProgress) {
        float seed=h21(floor(vW.xz/38.)+7.);
        c=front(mix(c,n,step(0.,d)),d,seed);
        gl_FragColor=vec4(c,1.);
-     }`, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 })), root)
+     }`, { polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 })), root)
 
   // --- wireframe: only fragments of edges are "known" at any time, they glimmer in and out
   const lg = new THREE.BufferGeometry()
@@ -160,7 +160,7 @@ export async function createCity(canvas, base, onProgress) {
        gl_FragColor=vec4(vec3(.227,.78,.961)*a,a); }`, { transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending })))
 
   // --- camera
-  const cam = new THREE.PerspectiveCamera(38, 1, 5, 9000)
+  const cam = new THREE.PerspectiveCamera(38, 1, 25, 9000)
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(), clear = new THREE.Color()
   let W = 1, H = 1
   const resize = () => {

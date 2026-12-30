@@ -37,7 +37,9 @@ nav a:hover{opacity:1}nav a.on{opacity:1}nav a.on::before{transform:none;transit
 .booting #blume,body.top:has(#record:not([hidden])) #blume{opacity:0}
 
 .pin{position:sticky;top:0;height:100vh;height:100svh;padding:0 var(--x);overflow:clip}
-.slab{width:148px;height:45px;background:var(--slab);border-bottom:5px solid var(--cyan)}
+.slab{width:148px;height:45px;background:var(--slab);border-bottom:5px solid var(--cyan);color:#fff;padding:5px 9px 0;white-space:nowrap;overflow:hidden;text-transform:uppercase}
+.slab small{display:block;font-size:10px;line-height:12px;letter-spacing:.04em;color:#c4c4c4}body.night .slab small{color:#e6e6e6}
+.slab b{display:block;font-weight:400;font-size:17px;line-height:20px;font-variant-numeric:tabular-nums;-webkit-text-stroke:.25px}
 #believe .pin,#discover .pin{padding-top:clamp(110px,26.5vh,212px)}
 .big{margin-top:clamp(32px,7.5vh,62px);font-weight:400;-webkit-text-stroke:.018em;font-size:clamp(42px,6.2vw,88px);line-height:.87;letter-spacing:-.025em;text-transform:uppercase}
 
@@ -147,5 +149,5 @@ body:not(.booting) #skip{display:none}
   .copy{font-size:15px}.sheet{align-items:center}.who{display:none}
   .prof{margin-top:-190px;transform:none}.prof::before{inset:-14px 0}.flag{font-size:12px;line-height:20px}
 }
-@media (max-height:680px) and (min-width:761px){.slab{height:34px}.say{font-size:clamp(24px,2.9vw,40px)}.status{bottom:5vh}.prof{margin-top:-190px}}
+@media (max-height:680px) and (min-width:761px){.slab{height:43px;padding-top:4px}.say{font-size:clamp(24px,2.9vw,40px)}.status{bottom:5vh}.prof{margin-top:-190px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -56,18 +56,63 @@ def refine(vs, tris, L):
         if not mid: break
     return tris
 LEVELS = [0, 5, 14, 30, 55, 90, 135, 190, 260, 340]
-def prism(outer, holes, z0, z1, lines=True, roof=22):
+# OSM stacks building:parts from the ground up, so volumes share wall planes. Coplanar twins z-fight, so every
+# solid is registered first and walls are then cut against their neighbours; hidden or duplicate cells are dropped.
+SOLIDS, GRID, GAP = [], {}, .3
+def cells(r, pad=1):
+    xs, ys = [p[0] for p in r], [p[1] for p in r]
+    return ((i, j) for i in range(int((min(xs)-pad)//40), int((max(xs)+pad)//40)+1) for j in range(int((min(ys)-pad)//40), int((max(ys)+pad)//40)+1))
+def solid(outer, holes, z0, z1, **kw):
     if area(outer) < 0: outer = outer[::-1]
     holes = [h if area(h) < 0 else h[::-1] for h in holes]
-    zs = [z0] + [z0+l for l in LEVELS[1:] if z0+l < z1-4] + [z1]
+    SOLIDS.append((outer, holes, z0, z1, kw))
+    for c in cells(outer): GRID.setdefault(c, set()).add(len(SOLIDS)-1)
+def holds(s, p): return inside(p, s[0]) and not any(inside(p, h) for h in s[1])
+def cuts(a, b, near):
+    """Parameters along a-b where a neighbour's outline touches or crosses it."""
+    L = math.dist(a, b); ux, uy = (b[0]-a[0])/L, (b[1]-a[1])/L; ts = []
+    for s in near:
+        for r in [s[0]]+s[1]:
+            q = [((x-a[0])*ux+(y-a[1])*uy, (y-a[1])*ux-(x-a[0])*uy) for x, y in r]
+            for (t1, d1), (t2, d2) in zip(q, q[1:]+q[:1]):
+                if abs(d1) < GAP*1.5: ts.append(t1)
+                if d1*d2 < 0 and abs(d1-d2) > .05: ts.append(t1+(t2-t1)*d1/(d1-d2))
+    out = [0.]
+    for t in sorted(ts):
+        if t-out[-1] > .5 and L-t > .5: out.append(t)
+    return [t/L for t in out]+[1.]
+def prism(me, outer, holes, z0, z1, lines=True, roof=22):
+    ids = {j for c in cells(outer) if c in GRID for j in GRID[c]} - {me}
+    ids = [j for j in ids if SOLIDS[j][2] < z1 and SOLIDS[j][3] > z0]
+    rank = lambda j: (SOLIDS[j][3], -j)
+    # identical roof heights on overlapping parts: sink the junior one out of the plane
+    cap = z1 - (.3 if any(abs(SOLIDS[j][3]-z1) < .15 and rank(j) > rank(me) and (holds(SOLIDS[j], outer[0]) or any(holds(SOLIDS[j], ((p[0]+q[0])/2, (p[1]+q[1])/2)) for p, q in zip(outer, outer[1:]+outer[:1]))) for j in ids) else 0)
+    def hidden(m, n, z):
+        o, i = (m[0]+n[0]*GAP, m[1]+n[1]*GAP), (m[0]-n[0]*GAP, m[1]-n[1]*GAP)
+        for j in ids:
+            s = SOLIDS[j]
+            if s[2] <= z <= s[3] and (holds(s, o) or (rank(j) > rank(me) and holds(s, i) and on_edge(s, m))): return True
+        return False
+    steps = sorted({SOLIDS[j][k] for j in ids for k in (2, 3) if z0+.4 < SOLIDS[j][k] < z1-.4})
+    zs = sorted({z0, z1, *steps, *(z0+l for l in LEVELS[1:] if z0+l < z1-4 and all(abs(z0+l-q) > 2.5 for q in steps))})
+    assert zs[0] == z0 and zs[-1] == z1, "wall must span its full height"
     for r in [outer]+holes:
         for a, b in zip(r, r[1:]+r[:1]):
-            n = max(1, round(math.dist(a, b)/28)); o = len(V)
+            L = math.dist(a, b)
+            if L < .01: continue
+            box = [(min(a[0], b[0]), min(a[1], b[1])), (max(a[0], b[0]), max(a[1], b[1]))]
+            hit = {j for c in cells(box) if c in GRID for j in GRID[c]}
+            ks = cuts(a, b, [SOLIDS[j] for j in ids if j in hit]); ts = [0.]
+            for k0, k1 in zip(ks, ks[1:]):
+                m = max(1, round((k1-k0)*L/28)); ts += [k0+(k1-k0)*(i+1)/m for i in range(m)]
+            n = len(ts)-1; o = len(V); nx, ny = (b[1]-a[1])/L, (a[0]-b[0])/L
             for z in zs:
-                for i in range(n+1):
-                    t = i/n; V.append((a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, z))
+                for t in ts:
+                    V.append((a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, z))
             for j in range(len(zs)-1):
                 for i in range(n):
+                    t = (ts[i]+ts[i+1])/2
+                    if hidden((a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t), (nx, ny), (zs[j]+zs[j+1])/2): continue
                     q = o+j*(n+1)+i; F.append((q, q+1, q+n+2)); F.append((q, q+n+2, q+n+1))
             if lines:
                 E.append((*a, z1, *b, z1)); E.append((*a, z0, *a, z1))
@@ -75,13 +120,20 @@ def prism(outer, holes, z0, z1, lines=True, roof=22):
                     for z in np.arange(z0+16, z1-6, 16): E.append((*a, z, *b, z))
     loops = [[Vector((*p, 0)) for p in r] for r in [outer]+holes]
     flat = [p for r in [outer]+holes for p in r]
-    vs = [(p[0], p[1], z1) for p in flat]; tris = []
+    vs = [(p[0], p[1], cap) for p in flat]; tris = []
     for t in tessellate_polygon(loops):
         a, b, c = t; s = area([flat[a], flat[b], flat[c]])
         if abs(s) > .01: tris.append((a, b, c) if s > 0 else (a, c, b))
     tris = refine(vs, tris, roof); o = len(V)
     V.extend(vs); F.extend(tuple(o+i for i in t) for t in tris)
 def shrink(r, k, cx, cy, dx=0, dy=0): return [(cx+dx+(x-cx)*k, cy+dy+(y-cy)*k) for x, y in r]
+
+def on_edge(s, m):
+    for r in [s[0]]+s[1]:
+        for a, b in zip(r, r[1:]+r[:1]):
+            L2 = (b[0]-a[0])**2+(b[1]-a[1])**2 or 1; t = max(0, min(1, ((m[0]-a[0])*(b[0]-a[0])+(m[1]-a[1])*(b[1]-a[1]))/L2))
+            if math.dist(m, (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)) < GAP*1.2: return True
+    return False
 
 B = []
 for e in load(src):
@@ -102,22 +154,25 @@ for b in B:
     if not H: H = lv*3.8+2 if lv else min(9+rnd.random()*12+math.sqrt(b["a"])*.35, 60)
     if H-z0 < 2: continue
     if t.get("layer", "0").startswith("-") or t.get("location") == "underground": continue
-    prism(b["r"], b["h"], z0, H); n += 1
+    solid(b["r"], b["h"], z0, H); n += 1
     if b["part"] or b["h"] or not inside(b["c"], b["r"]): continue
     cx, cy = b["c"]; s = math.sqrt(b["a"])
     if H > 60 and s > 22 and rnd.random() < .8:       # mechanical penthouse / crown
-        k = rnd.uniform(.45, .72); prism(shrink(b["r"], k, cx, cy), [], H, H+rnd.uniform(5, 12), roof=99)
+        k = rnd.uniform(.45, .72); solid(shrink(b["r"], k, cx, cy), [], H, H+rnd.uniform(5, 12), roof=99)
     if s > 16:                                        # rooftop plant, as in the original clay render
         for _ in range(min(5, int(s/14)+1)):
             w, d = rnd.uniform(3, 8), rnd.uniform(3, 8); x, y = cx+rnd.uniform(-.34, .34)*s, cy+rnd.uniform(-.34, .34)*s
             box = [(x-w/2, y-d/2), (x+w/2, y-d/2), (x+w/2, y+d/2), (x-w/2, y+d/2)]
-            if all(inside(p, b["r"]) for p in box): prism(box, [], H, H+rnd.uniform(1.8, 4.5), lines=False, roof=99)
+            if all(inside(p, b["r"]) for p in box): solid(box, [], H, H+rnd.uniform(1.8, 4.5), lines=False, roof=99)
 # Willis Tower masts
 wil = next(b for b in B if b["t"].get("name") == "Willis Tower")
 WX, WY = wil["c"]
 for dx in (-12, 12):
     for z0, z1, w in ((440, 462, 3.4), (462, 500, 2), (500, 527, .9)):
-        prism([(WX+dx+w*math.cos(a*math.pi/4), WY+w*math.sin(a*math.pi/4)) for a in range(8)], [], z0, z1, roof=99)
+        solid([(WX+dx+w*math.cos(a*math.pi/4), WY+w*math.sin(a*math.pi/4)) for a in range(8)], [], z0, z1, roof=99)
+for i, (o, h, z0, z1, kw) in enumerate(SOLIDS): prism(i, o, h, z0, z1, **kw)
+used = np.unique(np.asarray(F)); remap = np.full(len(V), -1); remap[used] = np.arange(len(used))
+V = [V[i] for i in used]; F = [tuple(t) for t in remap[np.asarray(F)].tolist()]
 print(f"buildings {n} verts {len(V)} tris {len(F)} lines {len(E)} willis {WX:.0f},{WY:.0f} t={time.time()-T0:.1f}")
 
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
