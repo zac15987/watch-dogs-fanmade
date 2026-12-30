@@ -9,6 +9,11 @@
 
 沒有自動化測試。改完要 build，再用瀏覽器實際走一遍（見「驗證」）。重建城市模型的指令在 README。
 
+## 部署
+
+推送到 `main` 後由 Cloudflare Workers Builds 自動部署到 ctos.zacfuse.dev（`wrangler.jsonc`，只有靜態檔、沒有 Worker 程式）。
+`name` 必須和 Cloudflare 後台的 Worker 名稱相同，否則建置會失敗。單檔上限 25 MiB。
+
 ## 架構
 
 - `index.html`：四個 section（believe / discover / imagine / connect），各含一個 sticky `.pin`；section 高度 = `data-len` × 100vh。
@@ -45,4 +50,4 @@
 ## 內容界線
 
 - 不收錄官方影片、截圖、音檔或字型。標誌是重畫的多邊形。
-- 頁尾與 README 的「非官方、與 Ubisoft 無關」聲明和 OpenStreetMap 出處必須保留。
+- 頁尾與 README 的「非官方、與 Ubisoft 無關」聲明和 OpenStreetMap 出處必須保留。MIT 只涵蓋本專案的程式碼與文件。

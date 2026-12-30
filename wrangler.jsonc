@@ -1,0 +1,7 @@
+{
+  // Static site only: no Worker script, Cloudflare serves dist/ directly.
+  "name": "watch-dogs-fanmade",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "ctos.zacfuse.dev", "custom_domain": true }]
+}

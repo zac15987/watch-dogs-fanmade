@@ -36,9 +36,14 @@
     .venv/bin/python pipeline/finish.py pipeline/data/ground.npy public/city/ground.webp
     .venv/bin/python pipeline/masks.py pipeline/data/ground.json public/city
 
+## 部署
+
+網址：https://ctos.zacfuse.dev 。以 Cloudflare Workers 靜態資源代管，設定在 `wrangler.jsonc`。
+Workers Builds 連接這個 repo，推送到 `main` 時執行 `npm run build` 與 `npx wrangler deploy`。
+
 ## 授權與出處
 
-- 建築、道路、水域：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。沒有高度標籤的建築以樓層數或面積推估。
+- 本專案的程式碼與文件：[MIT](LICENSE)。**不包含**下列第三方內容。
+- 城市資料（`pipeline/data/`、`public/city/`）：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL](https://opendatacommons.org/licenses/odbl/) 授權。沒有高度標籤的建築以樓層數或面積推估。
 - 字型：TeX Gyre Heros（GUST Font License）、IBM Plex Mono（OFL），授權全文在 `public/fonts/`。
-- Watch_Dogs、ctOS、Blume、DedSec 為 Ubisoft 所有。本專案與 Ubisoft 及原站製作團隊無關，未經其認可，僅供非商業致敬；沒有收錄任何官方影片或圖檔。
-- 本專案的程式碼尚未指定開源授權。
+- Watch_Dogs、ctOS、Blume、DedSec 的名稱、標誌與世界觀為 Ubisoft 所有，不在 MIT 授權範圍內。本專案與 Ubisoft 及原站製作團隊無關，未經其認可，僅供非商業致敬；沒有收錄任何官方影片或圖檔。
