@@ -10,7 +10,14 @@ const $ = id => document.getElementById(id), body = document.body
 const secs = [...document.querySelectorAll('main section')], links = [...document.querySelectorAll('nav a')]
 const fx = createFx($('fx'))
 $('blume').innerHTML = svg()
-secs.forEach(s => { s.style.height = `calc(${s.dataset.len} * 100vh)` })
+secs.forEach(s => { s.style[s.id === 'connect' ? 'minHeight' : 'height'] = `calc(${s.dataset.len} * 100vh)` })
+const foot = document.querySelector('footer'), lastPin = document.querySelector('#connect .pin')
+const fitPin = () => {
+  const st = document.documentElement.style
+  st.setProperty('--fh', `${foot.offsetHeight}px`)
+  st.setProperty('--pt', `${Math.min(0, innerHeight - foot.offsetHeight - lastPin.offsetHeight)}px`)
+}
+const pinWatch = new ResizeObserver(fitPin); pinWatch.observe(foot); pinWatch.observe(lastPin); addEventListener('resize', fitPin); fitPin()
 history.scrollRestoration = 'manual'; if (!location.hash) scrollTo(0, 0)
 
 // What this visit actually produced. Shown back in CONNECT, never sent anywhere.
@@ -102,6 +109,7 @@ const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 $('sign').onsubmit = async e => {
   e.preventDefault()
   const name = $('name').value.trim() || 'Unregistered', rec = $('record')
+  subject = $('name').value.trim()
   $('sign').classList.remove('in'); await wait(calm ? 0 : F * 13); $('sign').hidden = true
   const secsHere = Math.round((performance.now() - seen.t0) / 1000), n = seen.agreed.size
   const think = seen.think.length ? seen.think.reduce((a, b) => a + b) / seen.think.length / 1000 : 0
@@ -116,7 +124,9 @@ $('sign').onsubmit = async e => {
   <div class="prof hid"><p class="pn">${esc(name)}</p><p class="pt ${cls}"></p><div class="pm"><i style="width:${risk}%">${risk}%</i></div>
   <ul class="pf"><li>Time spent reading before agreeing / <em>${n ? think.toFixed(1) + ' s' : 'never agreed'}</em></li><li>Scrolled / <em>${Math.round(seen.px).toLocaleString('en')} px</em> looking for the catch</li><li>Last known location / <em>${esc(tz.split('/').pop().replace(/_/g, ' '))}</em></li></ul>
   <button class="agree recbtn" type="button">Delete my record</button></div>`
-  rec.hidden = false; rec.offsetWidth; rec.classList.add('go'); rec.focus({ preventScroll: true })
+  rec.hidden = false; fitPin()
+  if (lastPin.getBoundingClientRect().top < -1) scrollTo({ top: $('connect').offsetTop, behavior: 'instant' }) // too tall to show whole: start at its top
+  rec.classList.add('go'); rec.focus({ preventScroll: true })
   await wait(calm ? 0 : F * 36)
   const p = rec.querySelector('.prof'); p.classList.remove('hid')
   bars(rec.querySelector('.pn'), [name]); decode(rec.querySelector('.pt'), tag); blip(1200, .08, 'square', 2400)
@@ -126,7 +136,42 @@ $('sign').onsubmit = async e => {
 // ---------- DedSec
 const MORSE = { a: '.-', b: '-...', e: '.', f: '..-.', g: '--.', i: '..', l: '.-..', n: '-.', o: '---', r: '.-.', u: '..-', v: '...-', y: '-.--' }
 const code = 'youll never be free again'.split('').map(c => c === ' ' ? '/' : MORSE[c]).join(' ')
-let dedOn = false, dedBack = null
+/** Terminal output built from this visit. Each log entry is [html, pause after it in ms]. */
+function report(asked) {
+  const n = seen.agreed.size, who = subject || 'unregistered', slug = esc(who.toLowerCase())
+  let h = 0x811c9dc5; for (const c of who) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0
+  const id = h.toString(16).padStart(8, '0'), t0 = Date.now()
+  let ms = 0
+  const at = () => { ms += 7 + (h >>> (ms % 13)) % 60; const d = new Date(t0 + ms); return `${clock.format(d)}.${String(d.getMilliseconds()).padStart(3, '0')}` }
+  const line = (lv, src, msg, gap = 70) => [`<span class="dim ts">${at()}  </span><span class="${{ INFO: 'i', WARN: 'w', DENY: 'e' }[lv]}">${lv}</span>  ${src.padEnd(9)}${msg}`, gap]
+  const secsHere = Math.round((performance.now() - seen.t0) / 1000), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'
+  const rows = [['identity', who.toLowerCase()], ['location', tz], ['locale', navigator.language], ['display', `${screen.width}x${screen.height}`], ['dwell', `${secsHere} s`],
+    ['scroll', `${Math.round(seen.px)} px`], ['clicks', seen.clicks], ['consent', `${n}/${topics.length}`]]
+  const log = asked ? [
+    [`<b>$ ctos-records delete --subject ${id} --all-stores</b>`, 420],
+    line('INFO', 'auth', 'session accepted, role=citizen', 160), line('INFO', 'records', `subject ${id} resolved to "${slug}"`),
+    line('INFO', 'records', `${rows.length} fields found in 3 stores`, 260), line('WARN', 'policy', 'retention=permanent, owner=blume', 340),
+    line('DENY', 'records', 'delete refused: subject does not own this record', 200), ['<span class="dim">exit status 1</span>', 620],
+  ] : [
+    ['<b>$ ssh dedsec@ctos-chi-0193</b>', 420],
+    line('INFO', 'sshd', 'key accepted, role=maintenance', 160), line('WARN', 'audit', 'login outside service window', 240),
+    line('WARN', 'audit', 'alert suppressed by operator', 200), line('INFO', 'records', `${rows.length} fields open for "${slug}"`, 520),
+  ]
+  log.push(['', 60], ['<b>$ cat /srv/records/README.dedsec</b>', 420],
+    [n ? `You agreed ${n} time${n > 1 ? 's' : ''}. Nobody made you.` : 'You never agreed. They kept a file anyway.', 260],
+    ['They call it a smart city. We call it a witness.', 420], ['', 60], ['<b>Quis custodiet ipsos custodes?</b>', 420], ['', 60],
+    [`<span class="dim">carrier 0193.4 kHz, repeating</span>`, 120], [`<span class="i">${code}</span>`, 200])
+  const cut = v => { v = String(v); return esc(v.length > 22 ? v.slice(0, 21) + '~' : v) + ' '.repeat(Math.max(0, 24 - Math.min(22, v.length))) }
+  const bytes = [...new TextEncoder().encode(rows.map(r => r.join('=')).join(';'))].slice(0, 96), side = [
+    `<b>RECORD ${id}</b>`, '', `<span class="dim">${'FIELD'.padEnd(11)}${'VALUE'.padEnd(24)}STATE</span>`,
+    ...rows.map(([k, v]) => `${k.padEnd(11)}${cut(v)}<span class="w">kept</span>`), '', '<b>RAW</b>', '']
+  for (let i = 0; i < bytes.length; i += 8) {
+    const b = bytes.slice(i, i + 8)
+    side.push(`<span class="dim">${i.toString(16).padStart(6, '0')}</span>  ${b.map(x => x.toString(16).padStart(2, '0')).join(' ').padEnd(25)}${esc(b.map(x => x > 31 && x < 127 ? String.fromCharCode(x) : '.').join(''))}`)
+  }
+  return { log, side, stat: `${rows.length} fields  0 deleted  ${asked ? 'exit 1' : 'session open'}` }
+}
+let dedOn = false, dedBack = null, subject = ''
 async function dedsec(asked) {
   if (dedOn) return
   dedOn = true; dedBack = document.activeElement; body.classList.add('held'); $('ded').hidden = false; $('reboot').classList.add('hid')
@@ -140,20 +185,30 @@ async function dedsec(asked) {
     amp *= .965
   })
   blip(90, .7, 'sawtooth', 40, .08)
-  await wait(calm ? 0 : 700)
-  const n = seen.agreed.size, lines = [
-    asked ? 'RECORD DELETION REQUEST: DENIED' : 'UNAUTHORIZED ACCESS: GRANTED', '',
-    n ? `You agreed ${n} time${n > 1 ? 's' : ''}. Nobody made you.` : 'You never agreed. They kept a file anyway.',
-    'They call it a smart city. We call it a witness.', '', 'QUIS CUSTODIET IPSOS CUSTODES?', '', code].join('\n')
-  const out = $('dedT')
-  const show = k => { out.innerHTML = lines.slice(0, k).replace('DENIED', '<u>DENIED</u>').replace('GRANTED', '<u>GRANTED</u>') + (k < lines.length ? '█' : '') }
-  if (calm) show(lines.length); else await run(f => { const k = Math.floor(f * 1.7); show(k); return dedOn && k < lines.length })
+  const { log, side, stat } = report(asked)
+  $('dLog').innerHTML = $('dSide').innerHTML = ''; $('dStat').textContent = 'connecting'
+  $('dHost').textContent = 'dedsec@ctos-chi-0193:/srv/records'
+  const tick = () => { $('dClock').textContent = `${clock.format(new Date())} CHI` }
+  tick(); const timer = setInterval(() => dedOn ? tick() : clearInterval(timer), 500)
+  await wait(calm ? 0 : 500)
+  const cursor = '<i class="cur"></i>'
+  if (calm) { $('dLog').innerHTML = log.map(l => l[0]).join('\n'); $('dSide').innerHTML = side.join('\n') }
+  else { // whole lines, irregular gaps: output arrives the way a real tool prints it
+    run(f => { $('dSide').innerHTML = side.slice(0, Math.floor(f / 1.3)).join('\n'); return dedOn && f / 1.3 < side.length + 1 })
+    for (let k = 1; k <= log.length && dedOn; k++) {
+      const p = $('dLog'); p.innerHTML = log.slice(0, k).map(l => l[0]).join('\n') + '\n' + cursor; p.scrollTop = p.scrollHeight
+      if (log[k - 1][0]) blip(1700, .012, 'square', 1700, .015)
+      await wait(log[k - 1][1])
+    }
+  }
+  if (!dedOn) return
+  $('dStat').textContent = stat
   $('reboot').classList.remove('hid'); $('reboot').focus()
 }
 $('reboot').onclick = () => {
   dedOn = false; $('ded').hidden = true; body.classList.remove('held')
   seen.agreed.clear(); seen.think = []; topic = 0; fill(false)
-  $('record').hidden = true; $('record').classList.remove('go'); $('sign').hidden = false; $('name').value = ''
+  $('record').hidden = true; $('record').classList.remove('go'); $('sign').hidden = false; $('name').value = ''; subject = ''
   dedBack = null; scrollTo({ top: 0, behavior: 'instant' }); sec = -1; ded.reveal()
 }
 addEventListener('keydown', e => { if (!dedOn) return; if (e.key === 'Tab') { e.preventDefault(); $('reboot').focus() } else if (e.key === 'Escape' && !$('reboot').classList.contains('hid')) $('reboot').click() })
