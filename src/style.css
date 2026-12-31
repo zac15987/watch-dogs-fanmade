@@ -29,7 +29,7 @@ header{position:fixed;inset:0 0 auto;height:var(--hh);z-index:20;background:var(
 .logo{display:inline-flex;align-items:flex-end;font-size:29px;line-height:22px;font-weight:400;letter-spacing:-.01em}
 .logo i{font-style:normal;background:currentColor;height:22px;width:71px;margin-right:2px;display:flex;justify-content:flex-end;align-items:flex-end;padding:0 3px 0 0;overflow:hidden}
 .logo b{font-weight:400}.logo i b{font-size:16px;line-height:15px;color:var(--hd)}
-nav{display:flex;gap:clamp(16px,6vw,90px);text-transform:uppercase;font-size:13px}
+nav{margin-left:auto;display:flex;gap:clamp(16px,6vw,90px);text-transform:uppercase;font-size:13px}
 nav a{position:relative;padding:12px 0 12px 18px;opacity:.72;-webkit-text-stroke:.25px}
 nav a::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-5px;border:3px solid var(--cyan);transform:scale(0)}
 nav a:hover{opacity:1}nav a.on{opacity:1}nav a.on::before{transform:none;transition:transform .1s steps(3)}
@@ -135,16 +135,25 @@ nav a:hover{opacity:1}nav a.on{opacity:1}nav a.on::before{transform:none;transit
 
 footer{position:relative;z-index:2;background:#0b0b0b;color:#b4b4b4;font-size:13px;padding:26px clamp(18px,5.2vw,80px);display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center}
 footer p{flex:1 1 380px}footer a{text-decoration:underline}
-#snd{background:#262626;color:#fff;padding:9px 14px;text-transform:uppercase}
-
+#snd{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:34px;padding:0 11px;margin-left:clamp(14px,3.4vw,48px);flex:none;white-space:nowrap;text-transform:uppercase;font-size:13px;-webkit-text-stroke:.25px;box-shadow:inset 0 0 0 1px currentColor}
+#snd svg{width:22px;height:18px;fill:currentColor;flex:none}#snd .st{min-width:5.6em;text-align:left}
+#snd.on .x,#snd:not(.on) .w{display:none}#snd:hover,#snd.held{background:var(--cyan);color:#000;box-shadow:none}
+#snd.on .w{animation:level .8s steps(3) infinite alternate}@keyframes level{from{opacity:.35}}
+/* same tag as the landmark flags; it hangs from the switch only while the browser is holding the sound back */
+#snd .hint{display:none;position:absolute;right:0;top:calc(100% + 14px);background:var(--cyan);color:#000;font-size:15px;line-height:28px;padding:0 11px;text-transform:none;-webkit-text-stroke:0}
+#snd .hint::before{content:"";position:absolute;right:14px;bottom:100%;border:solid #0000;border-width:0 0 9px 12px;border-bottom-color:var(--cyan)}
+.booted #snd.held .hint{display:block;animation:hint calc(var(--f)*5) steps(5)}@keyframes hint{from{clip-path:inset(-9px 0 0 100%)}to{clip-path:inset(-9px 0 0 0)}}
 #boot{z-index:50}.booted #boot{display:none}
 #skip{position:fixed;z-index:51;right:24px;bottom:22px;color:#8f9690;padding:10px;text-transform:uppercase;font-size:13px}#skip:hover{color:#fff}
 body:not(.booting) #skip{display:none}
 #ded{position:fixed;inset:0;z-index:40;background:#000;color:#fff}
 #dedc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.term{position:absolute;inset:clamp(10px,4vh,40px) clamp(10px,3.4vw,64px);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1.55fr) minmax(0,1fr);background:#060807f2;border:1px solid #2c3230;color:#aeb6b1;font:400 13px/1.62 Plex,ui-monospace,monospace}
+.term{position:absolute;inset:clamp(10px,4vh,40px) clamp(10px,3.4vw,64px);display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1.55fr) minmax(0,1fr);background:#060807f2;border:1px solid #2c3230;color:#aeb6b1;font:400 13px/1.62 Plex,ui-monospace,monospace}
 .term pre{font:inherit;margin:0;padding:16px 18px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:#3a423f #0000}
 #dSide{border-left:1px solid #2c3230;white-space:pre;overflow-x:hidden}
+/* the outcome, in the site's own type so it can't be mistaken for another log line */
+#dEnd{grid-column:1/-1}#dEnd p{display:flex;align-items:center;gap:8px 28px;padding:16px 18px 18px;background:var(--red);color:#fff;font-family:Heros,Arial,sans-serif;animation:cut calc(var(--f)*6) linear}#dEnd p.ok{background:var(--cyan);color:#000}
+#dEnd strong{display:block;flex:none;font-weight:400;font-size:clamp(34px,4vw,54px);line-height:1;letter-spacing:-.025em;text-transform:uppercase;-webkit-text-stroke:.4px}#dEnd span{display:block;font-size:17px;line-height:1.35;max-width:40em}
 .tbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 18px;min-height:34px;border-bottom:1px solid #2c3230;background:#0e1211;color:#87908b;font-size:12px;white-space:nowrap}
 .tbar span{white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .tbar.foot{border:0;border-top:1px solid #2c3230;padding-right:0}
@@ -156,18 +165,20 @@ body:not(.booting) #skip{display:none}
 #reboot:focus-visible{outline-offset:-5px;outline-color:#060807;outline-width:2px}
 #reboot.hid{visibility:hidden}
 
+@media (max-width:1000px){nav{gap:clamp(12px,3vw,30px)}}
 @media (max-width:760px){
   :root{--hh:54px}
-  header{padding:0 14px 5px}nav{gap:9px;font-size:11px}nav a{padding-left:11px}nav a::before{width:7px;height:7px;border-width:2px}
+  header{padding:0 14px 5px}nav{gap:clamp(3px,1.6vw,8px);font-size:clamp(9.5px,2.75vw,11px)}#snd{margin-left:7px;padding:0 6px;height:30px}#snd svg{width:19px;height:16px}#snd .st{position:absolute;width:1px;min-width:0;height:1px;overflow:hidden;clip-path:inset(50%)}#snd .hint{font-size:14px}body:has(#snd.held) #blume{top:104px}nav a{padding-left:10px}nav a::before{width:7px;height:7px;border-width:2px}
   header .logo i{width:26px}.logo{font-size:23px}
   #blume{width:46px;height:58px;top:74px}
   #imagine .pin{display:block;padding:0 20px}.rail{padding-top:80px}.rail .slab{display:none}.rail h2{margin:0 0 14px}
   .case{padding-top:24px}.say{min-height:4.3em;font-size:26px}.orb{flex-direction:column;gap:8px;text-align:center}.orb.flip{flex-direction:column;margin:0}.orb i{margin:auto}
   .orbs{justify-content:space-around}.status{left:20px;bottom:22px;font-size:12px}#agree{margin-left:0}
   .copy{font-size:15px}.sheet{align-items:center}.who{display:none}
-  .term{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);font-size:12px}.term pre{padding:12px}.term .ts{display:none}#dSide{display:none}.tbar{padding:0 12px}
+  .term{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);font-size:12px}.term pre{padding:12px}.term .ts{display:none}#dSide{display:none}.tbar{padding:0 12px}#dEnd p{display:block;padding:13px 12px 15px}#dEnd strong{font-size:29px;margin-bottom:7px}#dEnd span{font-size:15px}
   .flag{font-size:12px;line-height:20px}
 }
+@media (max-width:380px){header{padding-inline:10px}header .logo{font-size:19px}header .logo i{width:22px;height:19px}header .logo i b{font-size:13px}}
 @media (max-height:680px) and (min-width:761px){.slab{height:43px;padding-top:4px}.say{font-size:clamp(24px,2.9vw,40px)}.status{bottom:5vh}}
 /* no room beside the entries: drop the spare bars and dock the profile under them */
 @media (max-width:1000px){.row:nth-child(-n+2),.row:nth-child(n+15){display:none}.prof{position:relative;top:auto;right:auto;width:auto;padding-inline:12px}}

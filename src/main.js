@@ -3,7 +3,7 @@ import { createFx } from './fx.js'
 import { boot } from './boot.js'
 import { svg } from './blume.js'
 import { bars, decode, smear, count, run, wait, calm, clamp, mix, smooth, F, ct } from './motion.js'
-import { blip, sweep, toggle } from './sound.js'
+import { blip, sfx, autoplay, flip, chapter, hijack, carrier } from './sound.js'
 import { stops, topics, cams } from './content.js'
 
 const $ = id => document.getElementById(id), body = document.body
@@ -24,7 +24,7 @@ history.scrollRestoration = 'manual'; if (!location.hash) scrollTo(0, 0)
 const seen = { t0: performance.now(), px: 0, dist: 0, clicks: 0, agreed: new Set(), shown: 0, think: [] }
 let mx = 0, my = 0, sx = 0, sy = 0, lastY = scrollY, lastM = null
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; if (lastM) seen.dist += Math.hypot(e.clientX - lastM[0], e.clientY - lastM[1]); lastM = [e.clientX, e.clientY] })
-addEventListener('click', () => { seen.clicks++; blip() })
+addEventListener('click', () => { seen.clicks++; sfx.click() })
 addEventListener('scroll', () => { seen.px += Math.abs(scrollY - lastY); lastY = scrollY }, { passive: true })
 
 const pip = n => `<svg viewBox="0 0 16 16" aria-hidden="true">${[[[6, 6]], [[6, 2], [6, 10]], [[10, 2], [2, 10], [10, 10]], [[6, 2], [0, 10], [6, 10], [12, 10]]][n].map(([x, y]) => `<path d="M${x} ${y}h4v4h-4z"/>`).join('')}</svg>`
@@ -38,7 +38,7 @@ function setNight(on, origin) {
   if (city && origin) city.u.uOrigin.value.set(...origin)
   const from = wave, tok = ++waveTok
   if (calm) { wave = to; return }
-  sweep(on)
+  sfx.wave(on)
   run(f => { if (tok !== waveTok) return false; const k = clamp(f / 48); wave = mix(from, to, on ? k ** 1.7 : 1 - (1 - k) ** 2.2); return k < 1 })
 }
 
@@ -101,7 +101,7 @@ $('agree').onclick = e => {
   }
   seen.think.push(performance.now() - shownAt); seen.agreed.add(topic)
   const r = e.currentTarget.getBoundingClientRect(); fx.ripple(r.x + r.width / 2, r.y + r.height / 2)
-  blip(500, .4, 'sine', 1500, .06); fill()
+  sfx.agree(); fill()
 }
 
 // ---------- CONNECT
@@ -130,14 +130,15 @@ $('sign').onsubmit = async e => {
   let moved = false; const mark = () => { moved = true }
   const settle = () => { if (!moved && Math.abs(lastPin.getBoundingClientRect().top) > 1) scrollTo({ top: $('connect').offsetTop, behavior: 'instant' }) }
   settle(); for (const t of ['touchmove', 'wheel', 'keydown']) addEventListener(t, mark, { once: true, passive: true })
+  if (!calm) sfx.rows(20)
   rec.classList.add('go'); rec.focus({ preventScroll: true })
   await wait(calm ? 0 : F * 36)
   settle()
   const p = rec.querySelector('.prof'), pn = p.querySelector('.pn')
   pn.style.setProperty('--em', (pn.offsetWidth - 24) / parseFloat(getComputedStyle(pn).fontSize)) // long names shrink to stay on one line
   p.classList.remove('hid')
-  bars(rec.querySelector('.pn'), [name]); decode(rec.querySelector('.pt'), tag); blip(1200, .08, 'square', 2400)
-  rec.querySelector('button').onclick = () => dedsec(true)
+  bars(rec.querySelector('.pn'), [name]); decode(rec.querySelector('.pt'), tag); sfx.verdict(cls)
+  rec.querySelector('button').onclick = () => { sfx.purge(); dedsec(true) }
 }
 
 // ---------- DedSec
@@ -157,12 +158,12 @@ function report(asked) {
   const log = asked ? [
     [`<b>$ ctos-records delete --subject ${id} --all-stores</b>`, 420],
     line('INFO', 'auth', 'session accepted, role=citizen', 160), line('INFO', 'records', `subject ${id} resolved to "${slug}"`),
-    line('INFO', 'records', `${rows.length} fields found in 3 stores`, 260), line('WARN', 'policy', 'retention=permanent, owner=blume', 340),
-    line('DENY', 'records', 'delete refused: subject does not own this record', 200), ['<span class="dim">exit status 1</span>', 620],
+    line('INFO', 'records', `${rows.length} fields found in 3 stores`, 260), line('WARN', 'policy', 'retention=permanent, owner=blume', 560),
+    line('DENY', 'records', 'delete refused: subject does not own this record', 760), ['<span class="dim">exit status 1</span>', 820],
   ] : [
     ['<b>$ ssh dedsec@ctos-chi-0193</b>', 420],
-    line('INFO', 'sshd', 'key accepted, role=maintenance', 160), line('WARN', 'audit', 'login outside service window', 240),
-    line('WARN', 'audit', 'alert suppressed by operator', 200), line('INFO', 'records', `${rows.length} fields open for "${slug}"`, 520),
+    line('INFO', 'sshd', 'key accepted, role=maintenance', 160), line('WARN', 'audit', 'login outside service window', 480),
+    line('WARN', 'audit', 'alert suppressed by operator', 480), line('INFO', 'records', `${rows.length} fields open for "${slug}"`, 520),
   ]
   log.push(['', 60], ['<b>$ cat /srv/records/README.dedsec</b>', 420],
     [n ? `You agreed ${n} time${n > 1 ? 's' : ''}. Nobody made you.` : 'You never agreed. They kept a file anyway.', 260],
@@ -191,29 +192,40 @@ async function dedsec(asked) {
     for (let i = 0; i < m; i++) { const y = Math.random() * c.height | 0, w = Math.random() ** 2 * 200 | 0, x = Math.random() * 340 - 20 | 0, v = Math.random() < .12 ? '#3ac7f5' : `hsl(0 0% ${amp > .1 ? 20 + Math.random() * 65 : 16}%)`; g.fillStyle = v; for (let k = 0; k < w; k += 2) g.fillRect(x + k + (y & 1), y, 1, 1 + (Math.random() * 2 | 0)) }
     amp *= .965
   })
-  blip(90, .7, 'sawtooth', 40, .08)
+  hijack(true); sfx.glitch()
   const { log, side, stat } = report(asked)
-  $('dLog').innerHTML = $('dSide').innerHTML = ''; $('dStat').textContent = 'connecting'
+  $('dLog').innerHTML = $('dSide').innerHTML = $('dEnd').innerHTML = ''; $('dStat').textContent = 'connecting'
   $('dHost').textContent = 'dedsec@ctos-chi-0193:/srv/records'
   const tick = () => { $('dClock').textContent = `${clock.format(new Date())} CHI` }
   tick(); const timer = setInterval(() => dedOn ? tick() : clearInterval(timer), 500)
   await wait(calm ? 0 : 500)
   const cursor = '<i class="cur"></i>'
-  if (calm) { $('dLog').innerHTML = log.map(l => l[0]).join('\n'); $('dSide').innerHTML = side.join('\n') }
+  if (calm) { $('dLog').innerHTML = log.map(l => l[0]).join('\n'); $('dSide').innerHTML = side.join('\n'); if (asked) sfx.denied(); carrier(code) }
   else { // whole lines, irregular gaps: output arrives the way a real tool prints it
+    sfx.dump(side.length)
     run(f => { $('dSide').innerHTML = side.slice(0, Math.floor(f / 1.3)).join('\n'); return dedOn && f / 1.3 < side.length + 1 })
     for (let k = 1; k <= log.length && dedOn; k++) {
-      const p = $('dLog'); p.innerHTML = log.slice(0, k).map(l => l[0]).join('\n') + '\n' + cursor; p.scrollTop = p.scrollHeight
-      if (log[k - 1][0]) blip(1700, .012, 'square', 1700, .015)
-      await wait(log[k - 1][1])
+      const p = $('dLog'), [html, gap] = log[k - 1], past = log.slice(0, k - 1).map(l => l[0] + '\n').join('')
+      const show = s => { p.innerHTML = past + s + cursor; p.scrollTop = p.scrollHeight }
+      if (html.startsWith('<b>$')) { // commands are typed, output lands a line at a time
+        const c = html.slice(3, -4), ms = Math.min(950, c.length * 24)
+        sfx.type(c.length, ms); await run(f => { const n = 2 + Math.floor(f * F / ms * c.length); show(`<b>${c.slice(0, n)}</b>`); return dedOn && n < c.length }); sfx.enter()
+      } else sfx.line(html, gap)
+      show(html + '\n'); if (html.includes(code)) carrier(code)
+      await wait(gap)
     }
   }
   if (!dedOn) return
   $('dStat').textContent = stat
+  await wait(calm ? 0 : 500); if (!dedOn) return
+  $('dEnd').innerHTML = asked
+    ? '<p><strong>Delete failed</strong><span>Your record was not deleted. ctOS owns it, and ctOS said no. Everything it knows about you is still on file.</span></p>'
+    : '<p class="ok"><strong>Access granted</strong><span>DedSec let you in. This is the record ctOS keeps on you. Nothing was changed.</span></p>'
+  $('dLog').scrollTop = $('dLog').scrollHeight; asked ? sfx.failed() : sfx.ready()
   $('reboot').classList.remove('hid'); $('reboot').focus()
 }
 $('reboot').onclick = () => {
-  dedOn = false; $('ded').hidden = true; body.classList.remove('held')
+  dedOn = false; hijack(false); sfx.reboot(); $('ded').hidden = true; body.classList.remove('held')
   seen.agreed.clear(); seen.think = []; topic = 0; fill(false)
   $('record').hidden = true; $('record').classList.remove('go'); $('sign').hidden = false; $('name').value = ''; subject = ''
   dedBack = null; scrollTo({ top: 0, behavior: 'instant' }); sec = -1; ded.reveal()
@@ -221,7 +233,8 @@ $('reboot').onclick = () => {
 addEventListener('keydown', e => { if (!dedOn) return; if (e.key === 'Tab') { e.preventDefault(); $('reboot').focus() } else if (e.key === 'Escape' && !$('reboot').classList.contains('hid')) $('reboot').click() })
 let typed = ''
 addEventListener('keydown', e => { if (e.target.id === 'name' || e.key.length > 1) return; typed = (typed + e.key.toLowerCase()).slice(-6); if (typed === 'dedsec') dedsec(false) })
-$('snd').onclick = () => { const on = toggle(); $('snd').textContent = on ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', on) }
+$('snd').onclick = flip
+autoplay(st => { $('snd').className = st; $('snd').querySelector('.st').textContent = st === 'on' ? 'Sound on' : 'Sound off' })
 
 // ---------- scroll state
 const ded = { reveal: () => bars(document.querySelector('#believe h1'), ['ctOS:', 'Building', 'Smart Cities'], { delay: 8 }) }
@@ -243,7 +256,7 @@ function state() {
   if (i !== 1) setStop(-1)
   if (i !== sec && live) {
     sec = i; links.forEach((l, j) => { l.classList.toggle('on', j === i); j === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current') })
-    setNight(i > 1, i > 1 ? [-200, 0, -100] : undefined)
+    chapter(i); setNight(i > 1, i > 1 ? [-200, 0, -100] : undefined)
     if (i === 2) fill(); else if (i === 0) setPlate(0)
     body.classList.toggle('top', i === 3)
     $('sign').classList.toggle('in', i === 3)

@@ -18,9 +18,10 @@
 
 - `index.html`：四個 section（believe / discover / imagine / connect），各含一個 sticky `.pin`；section 高度 = `data-len` × 100vh。
 - `src/main.js`：捲動狀態 `state()` → 鏡頭、章節切換、日夜；CONNECT 檔案；DedSec 終端機。
-- `src/motion.js`：動畫基本元件。`src/boot.js` 開機、`src/blume.js` 摺紙標誌、`src/fx.js` 2D 疊層、`src/sound.js` 音效。
+- `src/motion.js`：動畫基本元件。`src/boot.js` 開機、`src/blume.js` 摺紙標誌、`src/fx.js` 2D 疊層、`src/sound.js` 配樂與音效。
 - `src/city.js`：城市 WebGL 與掃描波著色器。同一份幾何，波外是白模，波內是線框。
 - `src/content.js`：文案、地標座標、鏡位。座標是公尺，原點 State & Madison，y 向上，z 向南。
+- 聲音：`pipeline/music.py` 合成 `public/audio/*.mp3`（產物），每章節一段，說明在 `docs/audio-design.md`。改速度或長度時要同步 `sound.js` 的 `LOOP`、`BEAT`、`PAD`。
 - `pipeline/`：OSM → Blender 烘焙 → `public/city/`。`public/city/*` 是產物，不要手改。
 - `city.dat`：gzip。3 個 uint32（頂點、索引、線頂點數）→ 頂點 Int16×4（xyz 為公寸，w 為烘焙亮度）→ uint32 索引 → 線頂點 Int16×4。改格式時 `build_city.py` 與 `city.js` 要一起改。
 
@@ -30,6 +31,7 @@
 - 進出場用色塊遮蓋、裁切、解碼；不用單純淡入淡出，不用彈跳。
 - 重點色只有青；萊姆只給系統狀態，紅、黃只給「人」的風險。
 - 每個動畫都要處理 `calm`（prefers-reduced-motion）：直接到最終狀態。
+- 聲音打開就播，被瀏覽器擋下時由第一個手勢解鎖；不要加進站按鈕（使用者否決過，會破壞沉浸感）。關掉過的訪客不建立 `AudioContext`、不下載音檔。新音效要對應畫面動作，寫在 `sfx`。
 - WebGL 失敗時網站仍要能用（`body.nogl`）。
 
 ## 容易踩到的坑
@@ -40,6 +42,7 @@
 - 手機的網址列與操作條會收合：背景層（`#gl`、`#fx`、`#veil`、`#flags`）用 `100lvh`，畫布依 `clientHeight` 而不是 `innerHeight`，否則收合時底部會露出空白。桌面模擬測不到，要用真手機看。
 - 深色外掛（Dark Reader）會給 `body` 加底色，蓋住 `z-index` 為負的城市，看起來像 WebGL 掛掉。`index.html` 的 `darkreader-lock` 與 `body` 的 `isolation:isolate` 都不要拿掉。
 - CONNECT 的 pin 要扣掉頁尾高度（`fitPin()` 設 `--fh`、`--pt`），否則捲到底時頂端會被導覽列蓋住。
+- 終端機跑完一定要顯示結果（`#dEnd`）：只看日誌，訪客看不懂刪除成功還是失敗。
 - 使用者輸入（名字）插入 HTML 前一定要經過 `esc()`。
 
 ## 驗證
@@ -52,4 +55,4 @@
 ## 內容界線
 
 - 不收錄官方影片、截圖、音檔或字型。標誌是重畫的多邊形。
-- 頁尾與 README 的「非官方、與 Ubisoft 無關」聲明和 OpenStreetMap 出處必須保留。MIT 只涵蓋本專案的程式碼與文件。
+- 頁尾與 README 的「非官方、與 Ubisoft 無關」聲明和 OpenStreetMap 出處必須保留。MIT 只涵蓋本專案的程式碼、文件與合成的配樂。

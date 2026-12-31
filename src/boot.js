@@ -1,6 +1,7 @@
 // Boot sequence, a frame-for-frame study of the 2014 title: dither block, asterisk decode, bars, X strobe, Blume fold.
 import { F, calm, clamp } from './motion.js'
 import { draw } from './blume.js'
+import { sfx, blip } from './sound.js'
 
 export function boot(canvas, progress, onReveal) {
   const g = canvas.getContext('2d')
@@ -10,6 +11,7 @@ export function boot(canvas, progress, onReveal) {
   const skipBtn = document.getElementById('skip')
   let skip = calm, t0 = performance.now(), decoded = 0, T = null, revealed = false
   skipBtn.onclick = () => { skip = true }
+  const done_ = new Set(), cue = (k, fn) => { if (!done_.has(k)) { done_.add(k); fn() } }
   const A = 'Module Initialized', B = 'Boot Sequence'
   return new Promise(done => {
     const tick = now => {
@@ -29,11 +31,15 @@ export function boot(canvas, progress, onReveal) {
         else if (f < 17 && p < 1 || f < 14) say('Module')
         else { // the asterisks really are the download
           decoded = Math.min(decoded + .55, 7 + p * 11.01)
-          const n = Math.floor(decoded); say(A.slice(0, n) + '*'.repeat(A.length - n))
+          const n = Math.floor(decoded); if (n > 7) cue('a' + n, () => blip(1500 + (n * 397) % 900, .012, 'square', 1300, .03)); say(A.slice(0, n) + '*'.repeat(A.length - n))
           if (n >= A.length) T = f
         }
       } else {
         const k = f - T
+        for (let i = 0; i < 4; i++) if (k > 12 + i * 2) cue('bar' + i, () => blip(180 + i * 60, .06, 'square', 120, .07))
+        if (k > 18) cue('x', sfx.strobe)
+        if (k > 50) cue('b', () => sfx.decode(10))
+        if (fold > 0) cue('fold', sfx.fold)
         if (k < 12) say(A)
         else if (k < 40) {
           if (k < 18) say(A)

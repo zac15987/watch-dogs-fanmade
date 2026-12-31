@@ -22,6 +22,10 @@
   <nav aria-label="Sections">
     <a href="#believe">Believe</a><a href="#discover">Discover</a><a href="#imagine">Imagine</a><a href="#connect">Connect</a>
   </nav>
+  <button id="snd" type="button" class="off">
+    <svg viewBox="0 0 24 20" aria-hidden="true"><path d="M0 6h5l7-6v20l-7-6H0z"/><path class="w" d="M15 6h2v8h-2zM19 3h2v14h-2z"/><path class="x" d="M15 6l2-2 7 10-2 2z M22 4l2 2-7 10-2-2z"/></svg>
+    <span class="st">Sound off</span><span class="hint">Turn on sound for the full experience</span>
+  </button>
   <div class="prog" aria-hidden="true"><i id="pAll"></i><i id="pSec"></i></div>
 </header>
 <svg id="blume" viewBox="0 0 150 185" role="img" aria-label="Blume"></svg>
@@ -79,13 +83,13 @@
 <footer>
   <p>Unofficial, non-commercial fan tribute. Watch_Dogs, ctOS and Blume belong to Ubisoft. Not affiliated with or endorsed by Ubisoft.</p>
   <p>Original 2014 site: Ignition / Impossible Bureau. City geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. <a href="https://github.com/zac15987/watch-dogs-fanmade">Source code on GitHub</a>.</p>
-  <button id="snd" type="button" aria-pressed="false">Sound off</button>
 </footer>
 
 <div id="ded" hidden role="dialog" aria-modal="true" aria-label="DedSec"><canvas id="dedc" aria-hidden="true"></canvas><div class="term">
   <div class="tbar"><span id="dHost"></span><span id="dClock"></span></div>
   <pre id="dLog" tabindex="0" aria-live="polite"></pre>
   <pre id="dSide" aria-hidden="true"></pre>
+  <div id="dEnd" role="status"></div>
   <div class="tbar foot"><span id="dStat"></span><button id="reboot" type="button">Reboot ctOS</button></div>
 </div></div>
 <canvas id="boot" aria-hidden="true"></canvas>

@@ -18,6 +18,8 @@
 
 用 three.js 與 Vite，沒有後端。CONNECT 頁顯示的瀏覽資料只留在瀏覽器分頁裡，不會送出。
 
+網站有配樂與音效，打開就播；瀏覽器擋下時，第一次點擊或按鍵後開始。導覽列右側的開關可以隨時關掉，並會記住選擇。聲音全部是程式合成的原創內容。
+
 彩蛋：在頁面上直接輸入 `dedsec`；狀態燈閃的是原站藏的摩斯密碼。
 
 ## 文件
@@ -26,6 +28,7 @@
 |---|---|
 | [docs/design-analysis.md](docs/design-analysis.md) | Watch_Dogs 動畫語言的設計分析，整理成可以用在其他專案的規則、時間表和程式片段 |
 | [docs/motion-analysis.md](docs/motion-analysis.md) | 逐幀量測紀錄：素材來源、原始數據、限制 |
+| [docs/audio-design.md](docs/audio-design.md) | 配樂與音效的研究筆記、來源、製作方式與檢查方法 |
 | [CLAUDE.md](CLAUDE.md) | 給 Claude Code 的專案說明 |
 
 ## 重建城市模型（選用，需要 Blender；約 20 秒）
@@ -43,7 +46,7 @@ Workers Builds 連接這個 repo，推送到 `main` 時執行 `npm run build` �
 
 ## 授權與出處
 
-- 本專案的程式碼與文件：[MIT](LICENSE)。**不包含**下列第三方內容。
+- 本專案的程式碼、文件與合成的配樂（`public/audio/`）：[MIT](LICENSE)。**不包含**下列第三方內容。
 - 城市資料（`pipeline/data/`、`public/city/`）：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL](https://opendatacommons.org/licenses/odbl/) 授權。沒有高度標籤的建築以樓層數或面積推估。
 - 字型：TeX Gyre Heros（GUST Font License）、IBM Plex Mono（OFL），授權全文在 `public/fonts/`。
-- Watch_Dogs、ctOS、Blume、DedSec 的名稱、標誌與世界觀為 Ubisoft 所有，不在 MIT 授權範圍內。本專案與 Ubisoft 及原站製作團隊無關，未經其認可，僅供非商業致敬；沒有收錄任何官方影片或圖檔。
+- Watch_Dogs、ctOS、Blume、DedSec 的名稱、標誌與世界觀為 Ubisoft 所有，不在 MIT 授權範圍內。本專案與 Ubisoft 及原站製作團隊無關，未經其認可，僅供非商業致敬；沒有收錄任何官方影片、圖檔或音檔。

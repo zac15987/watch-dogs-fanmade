@@ -1,4 +1,6 @@
 // Motion primitives, timed in frames at 30 fps as measured in the reference footage (docs/motion-analysis.md).
+import { sfx } from './sound.js'
+
 export const F = 1000 / 30
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -35,6 +37,7 @@ export function bars(el, lines, { delay = 0 } = {}) {
   el.innerHTML = lines.map(l => `<span class="ln pre" data-t="${esc(l.replace(/ctOS/g, 'ᴄᴛOS'))}"><span>${ct(l)}</span></span> `).join('')
   const ls = [...el.children]
   if (calm) { ls.forEach(l => l.classList.remove('pre')); return Promise.resolve() }
+  sfx.bars(ls.length)
   const em = parseFloat(getComputedStyle(el).fontSize)
   const w = ls.map((l, i) => l.offsetWidth + em * (i % 2 ? 1.5 : .8)), v = innerWidth * .0625
   return run(fr => {
@@ -59,6 +62,7 @@ export function bars(el, lines, { delay = 0 } = {}) {
 export function decode(el, text) {
   const token = el._dec = {}
   if (calm) { el.innerHTML = ct(text); return Promise.resolve() }
+  sfx.decode(text.length)
   return run(f => {
     if (el._dec !== token) return false
     const n = Math.floor(f / 1.5)
@@ -69,6 +73,7 @@ export function decode(el, text) {
 
 /** Horizontal smear used for every ctOS screen change: 3f out, swap, 4f in. */
 export async function smear(el, swap) {
+  sfx.smear()
   if (calm) { swap(); return }
   const b = document.getElementById('smearBlur')
   const set = (k, d) => { b.setAttribute('stdDeviation', `${k * 70} 0`); el.style.transform = `translateX(${d * k * 60}px) scaleX(${1 + k * .12})`; el.style.opacity = 1 - k * .55 }
