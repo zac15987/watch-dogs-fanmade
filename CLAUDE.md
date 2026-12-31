@@ -43,12 +43,13 @@
 - 深色外掛（Dark Reader）會給 `body` 加底色，蓋住 `z-index` 為負的城市，看起來像 WebGL 掛掉。`index.html` 的 `darkreader-lock` 與 `body` 的 `isolation:isolate` 都不要拿掉。
 - CONNECT 的 pin 要扣掉頁尾高度（`fitPin()` 設 `--fh`、`--pt`），否則捲到底時頂端會被導覽列蓋住。
 - 終端機跑完一定要顯示結果（`#dEnd`）：只看日誌，訪客看不懂刪除成功還是失敗。
+- 成功刪除的彩蛋：Sign In 輸入 `dedsec`（或在頁面直接打）→ Delete record → `forget()`。它宣稱真的刪除，所以新增任何會累積或存在瀏覽器的訪客資料時，都要在 `forget()` 一起清掉。
 - 使用者輸入（名字）插入 HTML 前一定要經過 `esc()`。
 
 ## 驗證
 
 - 看過桌面、手機（390×844）與矮視窗（1366×640）；沒有橫向溢出，console 沒有錯誤。
-- 走完：開機 → DISCOVER 四站 → IMAGINE 同意 → CONNECT 輸入名字 → 刪除紀錄 → DedSec → Reboot。
+- 走完：開機 → DISCOVER 四站 → IMAGINE 同意 → CONNECT 輸入名字 → 刪除紀錄（失敗）→ Reboot → 用 `dedsec` 登入 → Delete record（成功）→ Reboot → No record found。
 - 另測 reduced-motion、無 WebGL，以及 Esc 關閉 DedSec。
 - 無頭 Chrome 用 `--use-angle=gl-egl`；`--use-angle=vulkan` 在開發機上會遺失 WebGL context。
 

@@ -76,6 +76,15 @@
         <p class="fine">Fiction. Nothing you type leaves this browser tab.</p>
       </div>
     </form>
+    <div id="none" class="sheet" hidden>
+      <svg class="who" viewBox="0 0 120 156" aria-hidden="true"><ellipse cx="60" cy="42" rx="40.5" ry="40.5"/><path d="M1.500 156c0-49 12-70.500 30.500-70.500 8 8 48 8 56 0 18.500 0 30.500 21.500 30.500 70.500"/></svg>
+      <div>
+        <p class="logo" aria-hidden="true"><i><b>C</b><b>T</b></i><b>O</b><b>S</b></p>
+        <h2>No record found</h2>
+        <p class="gone">There is no file under your name. Nothing here knows who you are.</p>
+        <button id="again" class="agree" type="button">Sign in again</button>
+      </div>
+    </div>
     <div id="record" class="record" hidden tabindex="-1" aria-label="Your profile"></div>
   </div></section>
 </main>
@@ -90,7 +99,7 @@
   <pre id="dLog" tabindex="0" aria-live="polite"></pre>
   <pre id="dSide" aria-hidden="true"></pre>
   <div id="dEnd" role="status"></div>
-  <div class="tbar foot"><span id="dStat"></span><button id="reboot" type="button">Reboot ctOS</button></div>
+  <div class="tbar foot"><span id="dStat"></span><button id="run" type="button" hidden>Delete record</button><button id="reboot" type="button">Reboot ctOS</button></div>
 </div></div>
 <canvas id="boot" aria-hidden="true"></canvas>
 <button id="skip" type="button">Skip</button>

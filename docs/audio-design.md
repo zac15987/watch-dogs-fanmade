@@ -68,6 +68,7 @@ DedSec 出現時音樂直接切斷，只留很小的機房底噪；終端機印�
 | 終端機右側資料 | `dump` | 和逐列出現同步的繼電器輕響 |
 | 刪除被拒 | `denied` | 三下刺耳的脈衝（466Hz 加低八度），最後一下加重擊與殘響 |
 | 最後一行密碼 | `carrier` | 摩斯密碼，直到 Reboot |
+| 刪除成功的彩蛋 | `erase`、`freed` | 每清掉一欄，音階往上一級；完成時是 D 大調和弦，底噪 3 秒內消失，摩斯改發一次「now you are free」 |
 | 結果訊息 | `failed`、`ready` | 「Delete failed」是重擊加往下掉的長音；用 `dedsec` 彩蛋進入的「Access granted」是上行兩聲 |
 | 重新啟動 | `reboot` | 雜訊與低音一路拉高後落地 |
 | 開機 | `strobe`、`fold` | 對上橫條、X 明滅與摺紙的時間 |

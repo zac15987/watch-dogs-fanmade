@@ -76,22 +76,25 @@ export function hijack(v) {
   if (!ac) return
   glide(music.gain, v ? 0 : MUSIC, v ? .04 : 1.2)
   if (v && audible() && !bed) {
-    const all = new GainNode(ac, { gain: 1 }), src = []
-    const add = (s, type, f, Q, gain, at = .5) => { s.connect(new BiquadFilterNode(ac, { type, frequency: f, Q })).connect(new GainNode(ac, { gain })).connect(all); s.start(ac.currentTime + at); src.push(s) }
+    const all = new GainNode(ac, { gain: 1 }), air = new GainNode(ac, { gain: 1 }), src = []; air.connect(all)
+    const add = (s, type, f, Q, gain, at = .5, to = air) => { s.connect(new BiquadFilterNode(ac, { type, frequency: f, Q })).connect(new GainNode(ac, { gain })).connect(to); s.start(ac.currentTime + at); src.push(s); return s }
     add(new OscillatorNode(ac, { type: 'sawtooth', frequency: 55 }), 'lowpass', 300, 1, .05)      // mains
     add(new OscillatorNode(ac, { type: 'sine', frequency: 1076 }), 'lowpass', 4000, 1, .004)       // spindle whine, as measured on an old disk
     add(new AudioBufferSourceNode(ac, { buffer: hissBuf, loop: true }), 'bandpass', 1800, .5, .012) // fan
-    all.connect(fx); bed = { all, add, stop: () => src.forEach(s => s.stop(ac.currentTime + .2)) }
+    all.connect(fx); bed = { all, air, add, stop: () => src.forEach(s => s.stop(ac.currentTime + .2)) }
   } else if (!v && bed) { glide(bed.all.gain, 0, .15); bed.stop(); bed = null }
 }
-/** The carrier starts when its line appears on screen and keys `morse` until the reboot. */
-export function carrier(morse) {
+/** The carrier starts when its line appears on screen and keys `morse` until the reboot; an empty string stops it. The last message is sent once while the room dies away. */
+export function carrier(morse, last = false) {
   if (!audible() || !bed) return
-  const sr = ac.sampleRate, u = Math.round(sr * .08), marks = []; let n = 0
+  bed.key?.stop(); bed.key = null
+  if (!morse) return
+  if (last) glide(bed.air.gain, 0, 3)
+  const sr = ac.sampleRate, u = Math.round(sr * (last ? .055 : .08)), marks = []; let n = 0
   for (const c of morse) { const len = c === '.' ? u : c === '-' ? u * 3 : 0; if (len) { marks.push([n, len]); n += len + u } else n += u * 2 }
   const buffer = new AudioBuffer({ length: n + u * 12, sampleRate: sr }), d = buffer.getChannelData(0), e = sr * .004
   for (const [at, len] of marks) for (let k = 0; k < len; k++) d[at + k] = Math.sin(2 * Math.PI * 1174.7 * k / sr) * Math.min(1, k / e, (len - k) / e)
-  bed.add(new AudioBufferSourceNode(ac, { buffer, loop: true }), 'bandpass', 1174, 1, .11, .1)
+  bed.key = bed.add(new AudioBufferSourceNode(ac, { buffer, loop: !last }), 'bandpass', 1174, 1, .11, .1, bed.all)
 }
 
 // ---------- effects: two voices, everything else is a recipe
@@ -147,12 +150,14 @@ export const sfx = {
     if (html.includes('>DENY<')) return sfx.denied()
     relay(.4)
     if (html.includes('>WARN<')) { tone2(988, .1, .3, .01); tone2(740, .17, .3, .125) }
-    else if (text.startsWith('exit status')) { tone2(392, .13, .34, .02); tone2(277, .34, .38, .17); thud(.6, .17) }
+    else if (text === 'exit status 1') { tone2(392, .13, .34, .02); tone2(277, .34, .38, .17); thud(.6, .17) }
     else if (html.includes('>INFO<')) readout(text.slice(16), Math.max(gap, 130), 1750, .24)
     else readout(text, gap, 1320, .22)
   }),
   dump: inRoom(n => { for (let i = 0; i < n; i++) relay(.16 + Math.random() * .1, i * .0433) }),
   failed: inRoom(() => { thud(1); hiss(3000, 200, .4, .35, { rise: .04 }); tone2(311, .2, .34); tone2(233, .6, .4, .22); thud(.9, .22) }),
+  erase: inRoom(i => { relay(.5); blip(587 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19][i] / 12), .11, 'triangle', 587 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19][i] / 12), i > 7 ? .1 : .26, .02) }), // the scale climbs as the file empties
+  freed: inRoom(() => { thud(.7); [294, 440, 587, 740, 880, 1175].forEach((f, i) => { blip(f, 2.6 - i * .15, 'triangle', f, .26, i * .09); blip(f * 1.004, 2.2, 'sine', f * 1.004, .12, i * .09) }) }),
   ready: inRoom(() => { blip(880, .07, 'square', 880, .12); blip(1320, .16, 'square', 1320, .12, .09) }),
   reboot: () => { thud(.7); hiss(300, 6500, .9, .3, { rise: .8 }); blip(70, .9, 'sawtooth', 560, .13); thud(.6, .92) },
   bars: n => { if (often('bars', 180)) for (let i = 0; i < Math.min(3, n); i++) { hiss(500, 2600, .17, .16, { rise: .8, wait: i * .2 }); hiss(2600, 7000, .2, .09, { wait: i * .2 + .37 }) } },
